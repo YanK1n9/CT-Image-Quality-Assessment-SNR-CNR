@@ -1,54 +1,32 @@
-# CT Image Quality Assessment: SNR & CNR Quantitative Analysis
+# CT Image Quality Assessment: Fan-Beam FBP Reconstruction and SNR / CNR Analysis
 
-A Python-based CT image quality evaluation project using phantom experiments, focusing on **Signal-to-Noise Ratio (SNR)** and **Contrast-to-Noise Ratio (CNR)** quantitative analysis with fan-beam FBP reconstruction.
+End-to-end pipeline for an optical CT phantom scan: raw projections → flat-field correction → sinogram → fan-beam FBP reconstruction (ASTRA Toolbox) → ROI-based SNR and CNR.
 
-## 📌 Project Overview
-This project implements a complete pipeline for optical CT image reconstruction and quality assessment:
-- Cone-shaped finger phantom scan data processing
-- Flat-field correction & sinogram generation
-- Fan-beam FBP reconstruction (ASTRA Toolkit)
-- ROI-based automatic SNR / CNR calculation
-- Analysis of radiation dose vs image quality relationship
+## Pipeline
 
-## 🧮 Key Metrics
-### SNR
-\[SNR=\frac{\mu_{o}}{\sigma_{o}}\]
-### CNR
-\[CNR=\frac{\mu_{o}-\mu_{B}}{\sqrt{\sigma_{o}^{2}+\sigma_{B}^{2}}}\]
-- \(\mu_o\): Mean attenuation of object ROI
-- \(\sigma_o\): Standard deviation of object ROI
-- \(\mu_B\): Mean attenuation of background ROI
-- \(\sigma_B\): Standard deviation of background ROI
+1. Parse scanner geometry (`calibration.xml`) and projection count (`info.xml`)
+2. Flat-field correction with reference scans and log transform
+3. Build the sinogram
+4. Fan-beam FBP reconstruction with ASTRA
+5. Select object ROIs and a background ROI
+6. Compute SNR = μₒ / σₒ and CNR = (μₒ − μ_B) / √(σₒ² + σ_B²)
 
-## 📁 Dataset Notice (Important)
-**The original projection dataset is NOT included in this repository**  
-Due to the large file size of raw projection images (hundreds of MB), the `ScanData/`, `ScanRef/`, `calibration.xml`, and `info.xml` files cannot be uploaded to GitHub.
+## Results
 
-To run this project, you need to prepare your own data with the same structure:
-- `ScanData/`: Projection images with phantom
-- `ScanRef/`: Reference background projections
-- `calibration.xml`: Scanner geometry parameters
-- `info.xml`: Projection count information
+| Sinogram | Reconstruction | ROIs |
+|---|---|---|
+| ![sinogram](reconstruction_fullscan/sinogram_fullscan.png) | ![reconstruction](reconstruction_fullscan/reconstruction_fullscan.png) | ![rois](reconstruction_fullscan/rois_snr_cnr.png) |
 
-## 🧩 Pipeline
-1. Geometry calibration & projection loading
-2. Flat-field correction & log transformation
-3. Sinogram construction
-4. FBP reconstruction (Hamming filter)
-5. ROI selection & statistical analysis
-6. SNR / CNR calculation & visualization
+Per-ROI values are in [`snr_cnr_results.csv`](reconstruction_fullscan/snr_cnr_results.csv) (five ROIs, CNR 2.8–24.4). The reconstructed volume is saved as `reconstruction_fullscan.npy`. The project report (`Project report.pdf`) covers the dose versus image-quality analysis.
 
-## 🛠️ Requirements
-numpy
-matplotlib
-pandas
-astra-toolbox
-scipy
+## Run
 
-
-## Usage
-1. Place projection data in `ScanData/` and `ScanRef/`
-2. Prepare `calibration.xml` and `info.xml`
-3. Run reconstruction & analysis:
 ```bash
-python main.py
+pip install numpy scipy matplotlib pandas astra-toolbox
+# run from the folder that contains ScanData/, ScanRef/, calibration.xml and info.xml
+python path/to/reconstruction_fullscan/reconstruction.py
+```
+
+Figures, the CSV and the `.npy` volume are written to the current directory.
+
+The raw scan (`ScanData/`, `ScanRef/`, `calibration.xml`, `info.xml`, several hundred MB) is not included. To run on your own scanner data, use the same layout.
